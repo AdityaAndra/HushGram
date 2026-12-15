@@ -1,6 +1,7 @@
 # Builds a HushGram patch bundle from a branch of this fork so it can be tried on a phone.
 # Run it by hand from the Actions tab, or change this file on main to run it again. It lives on
 # this fork's main only, so it never goes into a pull request to SysAdminDoc/HushGram.
+# Run 3: the whole test suite, after the safety fixes.
 name: Build test bundle
 
 on:
@@ -54,9 +55,9 @@ jobs:
           name: hushgram-test-bundle
           path: patches/build/release/
 
-      - name: Test the changed parts
-        timeout-minutes: 60
-        run: ./gradlew :extensions:instagram:testDebugUnitTest --tests 'app.hushgram.extension.instagram.stories.SharedPostLookTest' --tests 'app.hushgram.extension.instagram.settings.SharedPostLookSettingsTest' --tests 'app.hushgram.extension.instagram.settings.StoryFontsSettingsTest' --tests 'app.hushgram.extension.instagram.stories.StoryEmojiTest' --tests 'app.hushgram.extension.instagram.settings.NeutralDefaultsSettingsTest' --tests 'app.hushgram.extension.instagram.settings.SettingsRedesignTest' --tests 'app.hushgram.extension.shared.L10nCatalogTest' --no-daemon --dependency-verification=lenient
+      - name: Run every unit test
+        timeout-minutes: 120
+        run: ./gradlew :patches:test :extensions:instagram:testDebugUnitTest --no-daemon --dependency-verification=lenient
 
       - name: Lint
         continue-on-error: true
