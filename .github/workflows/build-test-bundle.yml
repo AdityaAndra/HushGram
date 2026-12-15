@@ -1,7 +1,7 @@
 # Builds a HushGram patch bundle from a branch of this fork so it can be tried on a phone.
 # Run it by hand from the Actions tab, or change this file on main to run it again. It lives on
 # this fork's main only, so it never goes into a pull request to SysAdminDoc/HushGram.
-# Run 4: the whole test suite, every task to the end, after the name finish hook.
+# Run 5: the whole test suite, every task to the end, after the iOS-style name shadow.
 name: Build test bundle
 
 on:
