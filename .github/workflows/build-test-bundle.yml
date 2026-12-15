@@ -1,9 +1,12 @@
 # Builds a HushGram patch bundle from a branch of this fork so it can be tried on a phone.
-# Run it by hand from the Actions tab. It lives on this fork's main only, so it never goes
-# into a pull request to SysAdminDoc/HushGram.
+# Run it by hand from the Actions tab, or change this file on main to run it again. It lives on
+# this fork's main only, so it never goes into a pull request to SysAdminDoc/HushGram.
 name: Build test bundle
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-test-bundle.yml']
   workflow_dispatch:
     inputs:
       ref:
@@ -25,7 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || 'shared-post-font-size-shadow' }}
           persist-credentials: false
 
       - name: Setup Java
