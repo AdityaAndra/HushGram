@@ -1,0 +1,58 @@
+# Builds a HushGram patch bundle from a branch of this fork so it can be tried on a phone.
+# Run it by hand from the Actions tab. It lives on this fork's main only, so it never goes
+# into a pull request to SysAdminDoc/HushGram.
+name: Build test bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to build
+        required: true
+        default: shared-post-font-size-shadow
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # settings.gradle.kts reads the Morphe patcher from GitHub Packages with this token.
+      packages: read
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Generate the patch list
+        run: ./gradlew :patches:generatePatchesList --no-daemon
+
+      - name: Build the patch bundle
+        run: ./gradlew :patches:buildAndroid --no-daemon
+
+      - name: Upload the patch bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: hushgram-test-bundle
+          path: patches/build/release/
+
+      - name: Test the changed parts
+        timeout-minutes: 60
+        run: ./gradlew :extensions:instagram:testDebugUnitTest --tests 'app.hushgram.extension.instagram.stories.SharedPostLookTest' --tests 'app.hushgram.extension.instagram.settings.SharedPostLookSettingsTest' --tests 'app.hushgram.extension.instagram.settings.StoryFontsSettingsTest' --tests 'app.hushgram.extension.instagram.stories.StoryEmojiTest' --tests 'app.hushgram.extension.instagram.settings.NeutralDefaultsSettingsTest' --tests 'app.hushgram.extension.instagram.settings.SettingsRedesignTest' --tests 'app.hushgram.extension.shared.L10nCatalogTest' --no-daemon
+
+      - name: Lint
+        continue-on-error: true
+        run: ./gradlew :extensions:instagram:lint --no-daemon
